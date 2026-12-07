@@ -382,7 +382,9 @@ tr.mark td{background:#F3F1EA}
 
   // "Jetzt messen" nur auf dem eigenen iMac (Dock-Symbol öffnet die Seite mit #mac)
   try{ if(location.hash==='#mac'){ localStorage.setItem('internetmessen','1'); history.replaceState(null,'',location.pathname); } }catch(e){}
-  let mac=false; try{ mac=localStorage.getItem('internetmessen')==='1'; }catch(e){}
+  // nur am Mac-Desktop (kein Handy/Tablet), sonst kennt das Gerät internetmessen:// nicht
+  const desktopMac=/Macintosh/.test(navigator.userAgent) && !(navigator.maxTouchPoints>0);
+  let mac=false; try{ mac=desktopMac && localStorage.getItem('internetmessen')==='1'; }catch(e){}
   if(mac){
     const b=$('messen'); b.hidden=false;
     b.addEventListener('click',()=>{
