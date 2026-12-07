@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Internet-Verlauf</title>
+<style>
+:root{--paper:#E8E6E3;--soft:#F3F2F0;--ink:#262626;--mute:#8C857F;--acc:#7D6A55;--rule:#D6D1CB;--line:rgba(38,38,38,.12);--card:#fff;--bord:#612832;--salbei:#6b8c7b;--r:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--paper);color:var(--ink);font-family:"Helvetica Now Text","Helvetica Now Display","Helvetica Neue",Helvetica,Arial,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Helvetica Now Display","Helvetica Now Text","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:500;letter-spacing:-.02em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+header.top{position:sticky;top:0;z-index:20;background:var(--paper)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:70px;gap:16px;position:relative}
+.marke{position:absolute;left:50%;transform:translateX(-50%);font-size:15px;font-weight:500;letter-spacing:-.01em}
+.pill{border:1px solid var(--rule);background:transparent;border-radius:999px;padding:9px 18px;font:inherit;font-size:14px;line-height:1;white-space:nowrap;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.pill .punkt{width:8px;height:8px;border-radius:50%;background:var(--salbei)}
+.pill.schlecht .punkt{background:var(--bord)}
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:999px;padding:11px 20px;font:inherit;font-size:14px;font-weight:500;line-height:1;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:9px}
+.btn[aria-busy=true]{opacity:.55;cursor:default}
+.btn .dreieck{width:0;height:0;border-left:8px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.hero{padding:70px 0 10px}
+.hero .ueber{font-size:clamp(22px,2.6vw,30px);font-weight:500;letter-spacing:-.02em}
+.hero h1{font-size:clamp(64px,10vw,124px);line-height:.98;letter-spacing:-.045em;margin-top:6px}
+.hero h1 small{font-size:.32em;letter-spacing:-.02em;margin-left:.15em;color:var(--mute)}
+.hero p{color:var(--mute);margin-top:16px;font-size:14px}
+.seg{display:inline-flex;background:#F0EEEB;border-radius:999px;padding:4px;gap:2px}
+.seg button{border:0;background:none;border-radius:999px;padding:7px 16px;font:inherit;font-size:14px;color:var(--mute);cursor:pointer;line-height:1.2}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--ink);color:#fff}
+.raster{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:56px}
+@media(max-width:900px){.raster{grid-template-columns:repeat(2,1fr);gap:14px}}
+.karte{background:var(--card);border-radius:var(--r);padding:18px 18px 20px}
+.karte .label{font-size:14px;font-weight:500}
+.karte .hint{font-size:12px;color:var(--mute)}
+.karte .wert{font-size:44px;font-weight:500;letter-spacing:-.03em;line-height:1;margin-top:26px}
+.karte .wert small{font-size:14px;color:var(--mute);letter-spacing:0;margin-left:5px;font-weight:400}
+.kopf{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:72px 0 18px}
+h2{font-size:24px;line-height:1.08}
+.chart{background:var(--card);border-radius:var(--r);padding:20px 18px 10px}
+.chart svg{width:100%;height:auto;display:block}
+.legende{display:flex;gap:20px;font-size:12px;color:var(--mute);padding:6px 6px 8px;flex-wrap:wrap}
+.legende span{display:inline-flex;align-items:center;gap:7px}
+.legende i{width:16px;height:2px;display:inline-block}
+.hinweis{text-align:center;color:var(--mute);margin-top:22px}
+.hinweis b{color:var(--ink);font-weight:500}
+.liste{background:var(--card);border-radius:var(--r);overflow:hidden}
+.zeile{display:flex;justify-content:space-between;gap:12px;padding:14px 18px;border-top:1px solid var(--line)}
+.zeile:first-child{border-top:0}
+.zeile .rechts{color:var(--mute);white-space:nowrap}
+.leer{padding:16px 18px;color:var(--mute)}
+details{margin-top:72px}
+summary{font-size:24px;font-weight:500;letter-spacing:-.02em;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:" +";color:var(--mute)}
+details[open] summary::after{content:" –"}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:18px;background:var(--card);border-radius:var(--r);overflow:hidden}
+th,td{padding:10px 14px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
+th{font-weight:500;color:var(--mute);border-top:0}
+th:first-child,td:first-child{text-align:left}
+.tabwrap{overflow-x:auto}
+footer{margin:80px 0 50px;color:var(--mute);font-size:12px;text-align:center}
+@media(max-width:600px){.marke{display:none}.hero{padding-top:36px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <span class="pill" id="status"><span class="punkt"></span><span id="e-text">Lade …</span></span>
+  <span class="marke">Internet</span>
+  <a class="btn" id="messen" href="internetmessen://messen" hidden><span class="dreieck"></span><span id="messen-text">Jetzt messen</span></a>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <div class="ueber">Zuletzt im Dachgeschoss gemessen</div>
+    <h1><span id="e-dl">–</span><small>Mbit/s</small></h1>
+    <p id="stand">Lade Messungen …</p>
+  </section>
+
+  <div class="raster">
+    <div class="karte"><div class="label">Router</div><div class="hint">Keller · Leitung von Vodafone</div><div class="wert" id="k-router">–<small>Mbit/s</small></div></div>
+    <div class="karte"><div class="label">Dachgeschoss</div><div class="hint">WLAN · was oben ankommt</div><div class="wert" id="k-dl">–<small>Mbit/s</small></div></div>
+    <div class="karte"><div class="label">Upload</div><div class="hint">Senden, z. B. Videocalls</div><div class="wert" id="k-ul">–<small>Mbit/s</small></div></div>
+    <div class="karte"><div class="label">Reaktionszeit</div><div class="hint">Je kleiner, desto besser</div><div class="wert" id="k-ping">–<small>ms</small></div></div>
+  </div>
+
+  <div class="kopf">
+    <h2>Verlauf</h2>
+    <div class="seg" id="zeitraum">
+      <button data-tage="7" class="on">7 Tage</button>
+      <button data-tage="30">30 Tage</button>
+      <button data-tage="0">Alles</button>
+    </div>
+  </div>
+  <div class="chart">
+    <svg id="chart" viewBox="0 0 800 300" role="img" aria-label="Verlauf der Geschwindigkeit"></svg>
+    <div class="legende">
+      <span><i style="background:#B8AFA5"></i>Router</span>
+      <span><i style="background:#262626"></i>Dachgeschoss</span>
+      <span><i style="background:#612832"></i>Grenze 50 Mbit/s</span>
+    </div>
+  </div>
+  <p class="hinweis"><b>So liest du es:</b> Router hoch, Dachgeschoss tief – es liegt im Haus. Beide tief – es liegt bei Vodafone.</p>
+
+  <div class="kopf"><h2 id="auff-titel">Auffällig</h2></div>
+  <div class="liste" id="auff"></div>
+
+  <details>
+    <summary>Alle Messungen</summary>
+    <div class="tabwrap"><table id="tabelle"></table></div>
+  </details>
+
+  <footer>Gemessen um 9, 12, 15 und 18 Uhr, wenn der Rechner läuft. Fehlende Werte bleiben leer.</footer>
+</main>
+<script>
+(function(){
+  const GRENZE = 50;
+  const fmt = (v, d=0) => v==null ? '–' : v.toLocaleString('de-DE',{maximumFractionDigits:d,minimumFractionDigits:d});
+  const mon = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  const datum = t => { const d=new Date(t); return d.getDate()+'. '+mon[d.getMonth()]+' '+d.getFullYear()+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+  const kurz = t => { const d=new Date(t); return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'. '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+  const $ = id => document.getElementById(id);
+  const setWert = (id, v, einheit, d=0) => { $(id).textContent = fmt(v,d); const s=document.createElement('small'); s.textContent=einheit; $(id).appendChild(s); };
+  let alle = [];
+
+  let zeitraum = 7;
+  function laden(){
+    return fetch('data.json?'+Date.now(), {cache:'no-store'}).then(r=>r.json()).then(j=>{
+      alle = (j.messungen||[]).filter(m=>m.t).sort((a,b)=>new Date(a.t)-new Date(b.t));
+      zeigen(); return alle.length;
+    }).catch(()=>{ $('stand').textContent='Messungen konnten gerade nicht geladen werden.'; return -1; });
+  }
+  function zeigen(){
+    if(!alle.length){ $('stand').textContent='Noch keine Messungen.'; return; }
+    const l = alle[alle.length-1];
+    $('stand').textContent = datum(l.t)+(l.q==='Manuell'?' · von Hand gemessen':'')+' · '+alle.length+' Messungen';
+    $('e-dl').textContent = fmt(l.dl);
+    const gut = l.dl!=null && l.dl>=GRENZE && (!l.rst || l.rst==='Up');
+    $('status').classList.toggle('schlecht', !gut);
+    $('e-text').textContent = gut ? 'Läuft rund' : (l.dl==null ? 'Keine Verbindung bei der Messung' : 'Deutlich langsamer als üblich');
+    setWert('k-router', l.rdl, 'Mbit/s'); setWert('k-dl', l.dl, 'Mbit/s'); setWert('k-ul', l.ul, 'Mbit/s'); setWert('k-ping', l.ping, 'ms');
+    zeichne(zeitraum); auffaellig(); tabelle();
+  }
+  laden();
+
+  // "Jetzt messen" gibt es nur auf dem eigenen iMac: Das Dock-Symbol öffnet die Seite mit #mac.
+  // Der Knopf startet über internetmessen:// das Programm auf dem iMac – auf anderen Geräten gibt es das nicht.
+  try{ if(location.hash==='#mac'){ localStorage.setItem('internetmessen','1'); history.replaceState(null,'',location.pathname); } }catch(e){}
+  let eigenerMac=false; try{ eigenerMac = localStorage.getItem('internetmessen')==='1'; }catch(e){}
+  if(eigenerMac){
+    const b=$('messen'); b.hidden=false;
+    b.addEventListener('click',()=>{
+      if(b.getAttribute('aria-busy')==='true') return;
+      const vorher=alle.length; b.setAttribute('aria-busy','true');
+      $('messen-text').textContent='Misst … (ca. 1–2 Minuten)';
+      let n=0; const iv=setInterval(()=>{ n++; laden().then(k=>{
+        if(k>vorher || n>=16){ clearInterval(iv); b.removeAttribute('aria-busy'); $('messen-text').textContent = k>vorher ? 'Jetzt messen' : 'Dauert länger – Seite neu laden'; }
+      }); },15000);
+    });
+  }
+
+  document.querySelectorAll('#zeitraum button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('#zeitraum button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); zeitraum=+b.dataset.tage; zeichne(zeitraum);
+  }));
+
+  function zeichne(tage){
+    const svg=$('chart'); while(svg.firstChild) svg.removeChild(svg.firstChild);
+    const ns='http://www.w3.org/2000/svg', W=800,H=300,L=52,R=14,T=14,B=34;
+    const ab = tage ? Date.now()-tage*864e5 : 0;
+    const d = alle.filter(m=>new Date(m.t)>=ab);
+    const el=(n,a,txt)=>{const e=document.createElementNS(ns,n);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e;};
+    if(!d.length){ el('text',{x:W/2,y:H/2,'text-anchor':'middle',fill:'#8C857F','font-size':14},'Keine Messungen in diesem Zeitraum'); return; }
+    const t0=new Date(d[0].t).getTime(), t1=Math.max(new Date(d[d.length-1].t).getTime(), t0+36e5);
+    const maxV=Math.max(100,...d.map(m=>Math.max(m.dl||0,m.rdl||0)))*1.08;
+    const x=t=>L+(new Date(t).getTime()-t0)/(t1-t0)*(W-L-R), y=v=>T+(1-v/maxV)*(H-T-B);
+    const schritt = maxV>800?250:maxV>400?100:50;
+    for(let v=0; v<=maxV; v+=schritt){ el('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:'#ECEAE6'}); el('text',{x:L-8,y:y(v)+4,'text-anchor':'end',fill:'#8C857F','font-size':9.5},fmt(v)); }
+    el('line',{x1:L,x2:W-R,y1:y(GRENZE),y2:y(GRENZE),stroke:'#612832','stroke-width':1,'stroke-dasharray':'3 4'});
+    const n=Math.min(5,d.length); for(let i=0;i<n;i++){ const m=d[Math.round(i*(d.length-1)/Math.max(1,n-1))]; el('text',{x:x(m.t),y:H-10,'text-anchor':i===0?'start':i===n-1?'end':'middle',fill:'#8C857F','font-size':9.5},kurz(m.t)); }
+    const linie=(key,farbe,breite)=>{ const p=d.filter(m=>m[key]!=null); if(!p.length)return;
+      el('polyline',{points:p.map(m=>x(m.t)+','+y(m[key])).join(' '),fill:'none',stroke:farbe,'stroke-width':breite,'stroke-linejoin':'round','stroke-linecap':'round'});
+      p.forEach(m=>{ const c=el('circle',{cx:x(m.t),cy:y(m[key]),r:m[key]<GRENZE?4.5:2.6,fill:m[key]<GRENZE?'#612832':farbe}); const ti=document.createElementNS(ns,'title'); ti.textContent=kurz(m.t)+' · '+fmt(m[key])+' Mbit/s'; c.appendChild(ti); }); };
+    linie('rdl','#B8AFA5',2); linie('dl','#262626',2.2);
+  }
+
+  function auffaellig(){
+    $('auff').replaceChildren();
+    const a = alle.filter(m=>m.auff).reverse();
+    $('auff-titel').textContent = 'Auffällig · '+a.length;
+    const box=$('auff');
+    if(!a.length){ const e=document.createElement('div'); e.className='leer'; e.textContent='Bisher keine Einbrüche. Sehr gut.'; box.appendChild(e); return; }
+    a.slice(0,7).forEach(m=>{ const z=document.createElement('div'); z.className='zeile';
+      const l=document.createElement('span'); l.textContent = m.dl==null ? 'Keine Verbindung' : 'Dachgeschoss '+fmt(m.dl)+' Mbit/s · Router '+fmt(m.rdl)+' Mbit/s';
+      const r=document.createElement('span'); r.className='rechts'; r.textContent=datum(m.t); z.append(l,r); box.appendChild(z); });
+  }
+
+  function tabelle(){
+    const t=$('tabelle'); t.replaceChildren(); const kopf=['Zeitpunkt','Dachgeschoss','Upload','Ping','Router','WLAN'];
+    const tr=document.createElement('tr'); kopf.forEach(k=>{const th=document.createElement('th');th.textContent=k;tr.appendChild(th);}); t.appendChild(tr);
+    alle.slice().reverse().forEach(m=>{ const r=document.createElement('tr');
+      [kurz(m.t),fmt(m.dl),fmt(m.ul),fmt(m.ping),fmt(m.rdl),fmt(m.wlan)].forEach(v=>{const td=document.createElement('td');td.textContent=v;r.appendChild(td);}); t.appendChild(r); });
+  }
+})();
+</script>
+</body>
+</html>
